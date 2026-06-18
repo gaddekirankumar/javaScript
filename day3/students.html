@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Students</title>
+  <style>
+    body{font-family:Arial, Helvetica, sans-serif;padding:20px}
+    table{border-collapse:collapse;width:100%;max-width:800px}
+    th,td{border:1px solid #ddd;padding:8px}
+    th{background:#f4f4f4;text-align:left}
+    .empty{color:#666}
+  </style>
+</head>
+<body>
+  <h1>Students</h1>
+  <p>This page reads <code>students.csv</code> from the same folder and displays it as a table. Serve this folder over HTTP (e.g. <code>python -m http.server</code>) to allow the page to fetch the CSV.</p>
+  <div id="container">
+    <p class="empty">Loading...</p>
+  </div>
+
+  <script>
+    async function loadCsv() {
+      try {
+        const res = await fetch('students.csv');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if (lines.length <= 1) {
+          document.getElementById('container').innerHTML = '<p class="empty">No students found.</p>';
+          return;
+        }
+        // header
+        const headers = parseCsvLine(lines[0]);
+        const rows = lines.slice(1).map(parseCsvLine);
+
+        const table = document.createElement('table');
+        const thead = document.createElement('thead');
+        const trh = document.createElement('tr');
+        headers.forEach(h => { const th = document.createElement('th'); th.textContent = h; trh.appendChild(th); });
+        thead.appendChild(trh);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        rows.forEach(cols => {
+          const tr = document.createElement('tr');
+          cols.forEach(c => {
+            const td = document.createElement('td'); td.textContent = c; tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        const container = document.getElementById('container');
+        container.innerHTML = '';
+        container.appendChild(table);
+      } catch (err) {
+        document.getElementById('container').innerHTML = '<p class="empty">Failed to load students.csv: ' + err.message + '</p>';
+      }
+    }
+
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') {
+          if (inQuotes && line[i+1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (c === ',' && !inQuotes) {
+          cols.push(cur);
+          cur = '';
+        } else {
+          cur += c;
+        }
+      }
+      cols.push(cur);
+      return cols;
+    }
+
+    loadCsv();
+  </script>
+</body>
+</html>

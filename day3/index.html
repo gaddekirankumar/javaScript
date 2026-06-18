@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h2>Student Registration Form</h2>
+
+    <form id="regForm" novalidate>
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="fullName" placeholder="Enter your name" aria-describedby="nameError" required>
+            <div class="error-message" id="nameError" aria-live="polite"></div>
+
+            <label for="branch">Branch</label>
+            <input type="text" id="branch" name="branch" placeholder="Enter your Branch" aria-describedby="branchError" required>
+            <div class="error-message" id="branchError" aria-live="polite"></div>
+
+
+            <button type="submit">Submit</button>
+
+        </form>
+
+        <h3>Registered Students</h3>
+        <div id="studentsList"><p class="empty">No entries yet.</p></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
